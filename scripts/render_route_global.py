@@ -14,7 +14,14 @@
   python render_traffic_route_map.py --theme scenic --plan route_plan_skill.pkl --out x.png [--preview] [--legend-strip]
 """
 import os, sys, math, pickle, argparse
-os.environ["PATH"] = r"D:\QGIS\apps\qgis-ltr\bin;D:\QGIS\bin;D:\QGIS\apps\qt5\bin;" + os.environ.get("PATH", "")
+# --- 环境引导：探测 QGIS（不写死 D:\QGIS），注入 PATH / PYTHONPATH / QT_* ---
+import sys as _sys
+_HERE = os.path.dirname(os.path.abspath(__file__))
+for _p in (_HERE, os.path.dirname(_HERE)):
+    if _p not in _sys.path:
+        _sys.path.insert(0, _p)
+import qgis_env as _qenv
+QENV = _qenv.apply()
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -31,7 +38,7 @@ osr.UseExceptions()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _gisconfig as _cfg
 _TD = _cfg.defaults("traffic")
-BASE = os.environ.get("GIS_MAPS_TRAFFIC_BASE") or _TD["base_dir"]
+BASE = os.path.expanduser(os.environ.get("GIS_MAPS_TRAFFIC_BASE") or _TD["base_dir"])
 
 # ---------- 配色（与 palB 模板一致） ----------
 PAGE = "white"
@@ -64,9 +71,14 @@ def prj(lon, lat):
     x, y, _z = CT.TransformPoint(lon, lat)
     return x, y
 
-D = pickle.load(open(BASE + r"\km_layers.pkl", "rb"))
+_NEED = [os.path.join(BASE, "km_layers.pkl"), os.path.join(BASE, "km_roads_rails_v2.pkl")]
+if not all(os.path.exists(f) for f in _NEED):
+    sys.exit("[render_route_global] 缺底图数据，缺的是：\n  " + "\n  ".join(f for f in _NEED if not os.path.exists(f))
+             + "\n  修复：设 GIS_MAPS_TRAFFIC_BASE 指向含 km_layers.pkl / km_roads_rails_v2.pkl 的目录，"
+               "或先跑 route_prep_local.py 生成。本仓库不含任何底图数据。")
+D = pickle.load(open(_NEED[0], "rb"))
 parks, tour, pow_, peaks = D["parks"], D["tour"], D["pow"], D["peaks"]
-V2 = pickle.load(open(BASE + r"\km_roads_rails_v2.pkl", "rb"))
+V2 = pickle.load(open(_NEED[1], "rb"))
 ROADS, UNNAMED_ROADS, RAILS = V2["roads"], V2["unnamed_roads"], V2["rails"]
 
 ap = argparse.ArgumentParser()

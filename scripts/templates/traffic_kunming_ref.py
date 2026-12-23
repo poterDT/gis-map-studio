@@ -1,9 +1,16 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """昆明旅游景区交通分布图 v3 — 依据 YNKM.jpg 重绘的清爽版
 A4 横版，300dpi；浅绿底 + 蓝色水系 + 分级路网 + 精选景点 + 精细图例
 """
 import os, sys, pickle, math
-os.environ["PATH"] = r"D:\QGIS\apps\qgis-ltr\bin;D:\QGIS\bin;D:\QGIS\apps\qt5\bin;" + os.environ["PATH"]
+# --- 环境引导：探测 QGIS（不写死 D:\QGIS），注入 PATH / PYTHONPATH / QT_* ---
+import sys as _sys
+_HERE = os.path.dirname(os.path.abspath(__file__))
+for _p in (_HERE, os.path.dirname(_HERE)):
+    if _p not in _sys.path:
+        _sys.path.insert(0, _p)
+import qgis_env as _qenv
+QENV = _qenv.apply()
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt

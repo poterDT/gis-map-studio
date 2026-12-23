@@ -2,6 +2,59 @@
 
 > 版本规则：每单结束或规则层大改 +1；破坏性/结构性变更说明迁移方式。原始证据（archive/）不改，只增。
 
+## v11 — 2026-12-23 · 可移植化：装 skill 就带 QGIS，换机不再手工配环境
+
+**背景**：开源后真实存在的最大门槛是「别人装了跑不起来」——脚本写死 `D:\QGIS`、只能在 QGIS python 里跑、
+后端全指向本机、回归绑本机数据、字体缺失静默掉字。本版把这条链一次性打通。
+
+### 新增
+- `install/install_windows.ps1`：探测 QGIS（有则跳过）→ 解析 `download.qgis.org` 最新 LTR MSI + `.sha256sum` 校验
+  → `msiexec /qn` 静默安装（非管理员自动请求提权）→ 回写 `config/env.local.json` → 补字体 → `doctor.py` 体检
+  → `-WithMcp` 建独立 venv 装 `qgis-mcp` 与 pure-python 依赖。支持 `-DryRun` / `-SkipQgis` / `-Prefix` / `-MsiUrl`。
+- `scripts/qgis_env.py`：QGIS 环境唯一入口。解析顺序 env → `config/env.local.json` → PATH → 常见安装位扫描；
+  `apply()` 注入 PATH / PYTHONPATH / `sys.path` / `os.add_dll_directory`（Python 3.8+ 必需，否则 `_core.pyd` 报找不到模块）/ `QT_QPA_*` / `QGIS_PREFIX_PATH`。
+- `scripts/fonts.py`：R-05 白名单替代链（`pick()`）+ Noto Sans/Serif SC 兜底（`--fetch`，OFL）+ Qt 注册；
+  `patch_matplotlib()` 把 `family="SimSun"` 之类映射到本机真实家族。
+- `scripts/backends.py`：解析 `config/backends.json` 占位符（`{PY} {SKILL} {QGIS_PREFIX} {QGIS_APP} {MCP_PY} {HOME}`），
+  逐后端判「可执行体在不在、依赖齐不齐」，`--write` 落 `config/backends.local.json`。
+- `scripts/doctor.py`：一条命令体检 9 项并给修复命令（退出码 0/2/3 = 通/致命/仅告警）。
+- `tests/smoke.py`：无数据冒烟 —— 起 QgsApplication → 加一个中文标注的 LayoutItem → 导出 PNG → 验字形宽度 > 0。
+- `backends/servers/pure_python_server.py`：自带 pure-python MCP 后端（MIT），后端不再全都得外向依赖。
+
+### 变更（可移植性）
+- 8 处写死 `D:\QGIS` 全部改为 `qgis_env.apply()`：`qgis_terrain.py`（SVG 箭头目录 + `setPrefixPath`）、
+  `puji_contours.py`、`render_route_global.py`、`render_traffic_route_map.py`、`templates/` 三份、`tests/regression.py`。
+- `qgis_terrain.py` 顶部加字体守卫（`fonts.install_qt()` + `ensure()`，失败只 WARN 不阻断）。
+- `mapkit.py`：`setup_fonts()` 改用 `fonts.patch_matplotlib()`；`family="SimSun/FangSong/Georgia"` → `_f(...)`；
+  `TEMPLATES` 的 `title_font/item_font/num_font` 在 import 时按本机可用性解析。
+- `render_route_global.py` / `render_traffic_route_map.py`：`BASE` 加 `expanduser`；底图 pkl 缺失改为
+  明确 `sys.exit` 提示（原先 import 期直接抛 `KeyError`/`FileNotFoundError` 栈）。
+- `config/backends.json` 重写为 v2：只放占位符 + 每个后端的 `install.steps/license`；qgis 后端命令改 `-m qgis_mcp.server` 并带 `command_fallback`。
+- `tests/regression.py`：T3/T5 缺数据自动 **SKIP**（打印原因）不再 FAIL；T1 新增 `T1.portable.no_abs_path`
+  （全库代码不得出现 `D:\QGIS` / `C:\tools\`）与 `T2.uses_qgis_env`；`PY`/`bin_dirs` 改由 `qgis_env` 提供。
+- `.gitignore`：`config/env.local.json`、`config/backends.local.json`、`assets/fonts/` 不入库。
+
+### 修掉的真实故障（换机必踩）
+- **`ImportError: DLL load failed while importing _core: 找不到指定的模块`**：不是 QGIS 装错，而是
+  机上 JDK / MySQL Shell / 微信开发者工具等目录进了 PATH、带同名 DLL（如 `zip.dll`）抢先命中。
+  二分定位到 `jdk-21.0.13.21-hotspot\bin` 后，`apply()` 改为「QGIS bin 恒定前置 + 剔除含同名 DLL 的
+  其他目录（系统目录除外）+ 持有 `add_dll_directory` 句柄」，完整 PATH 下 `import qgis.core` 连跑 3 次稳定通过；
+  `doctor.py` 新增 `PATH 遮蔽` 告警行。
+- `backends/servers/pure_python_server.py`：`OUT_DIR` 不再指向作者本机，默认 `<skill>/out/mcp`，可用 `GIS_MCP_OUT` 覆盖。
+- `tests/regression.py`：`T1.portable.no_abs_path` 不再扫到自身字面量（改为拼接常量 + 跳过本文件）。
+- `install_windows.ps1`：写 `config/env.local.json` 改用 `[IO.File]::WriteAllText` + `UTF8Encoding($false)`，不再带 BOM。
+
+### 许可
+- 明确分层：本仓库 MIT；`qgis-mcp` 为上游 **GPL-2.0**，**不随仓库分发**，由安装器在用户机器上按需安装；
+  Noto 字体为 SIL OFL 1.1。README「已知边界」补此节。
+
+### 回归
+- `tests/regression.py`：77/78 PASS + 2 SKIP（本机无地形/体检数据，属预期）。
+- `tests/smoke.py`：PASS（空 PATH 下也能起 QGIS 并导出 PNG，中文取字宽度 50 px）。
+- `install_windows.ps1 -DryRun`：在已装 QGIS 的机器上正确跳过下载、回写配置、体检通过。
+- 未实测：真实下载 + msiexec 安装（本机出网被拦，`download.qgis.org` 不可达），
+  MSI 在无 QGIS 机器上的端到端由使用者首跑验证。
+
 ## v10 — 2026-12-22 · 浅黄配色族 + univ 主题回归 + 三幅实战
 
 **背景**：用户切到本技能重做三幅作业（行政区=湖南；地形=云南普洱手册模板法；路线=昆明高校 6 校），统一指定浅黄底；地形标题按用户令去掉幅别括号。

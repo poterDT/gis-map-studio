@@ -8,6 +8,20 @@ import os, sys, json, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _gisconfig as _cfg
 _TER = _cfg.defaults("terrain")
+# --- 环境引导：探测 QGIS（不写死 D:\QGIS），注入 PATH / PYTHONPATH / QT_* ---
+import sys as _sys
+_HERE = os.path.dirname(os.path.abspath(__file__))
+for _p in (_HERE, os.path.dirname(_HERE)):
+    if _p not in _sys.path:
+        _sys.path.insert(0, _p)
+import qgis_env as _qenv
+QENV = _qenv.apply()
+import fonts as _fonts
+try:
+    _fonts.install_qt()
+    _fonts.ensure()
+except Exception as _fe:
+    print("WARN 字体:", _fe, file=sys.stderr)
 import numpy as np
 from osgeo import gdal
 from shapely.geometry import Polygon, LineString
@@ -29,7 +43,7 @@ IMG = os.environ.get("QGIS_TERRAIN_IMG", r"F:\ARCGIS数据\实习数据\ex3\7001
 CRS = QgsCoordinateReferenceSystem("EPSG:2343")
 MPP = 0.84732
 WX, WY = 3759, 2724
-SVG = r"D:\QGIS\apps\qgis-ltr\svg\arrows"
+SVG = QENV["svg_arrows"]
 PAGE_W, PAGE_H = 297.0, 210.0
 MAP_RECT = (78.0, 32.0, 160.0, 116.0)   # 图幅居中偏右，左/右/下留白放三要素
 PX_PER_MM = WX / MAP_RECT[2]
@@ -752,7 +766,7 @@ def build(cfg):
 if __name__ == "__main__":
     if os.environ.get("QGIS_HEADLESS") == "1":
         _app = QgsApplication([], False)
-        _app.setPrefixPath("D:/QGIS/apps/qgis-ltr", True)
+        _app.setPrefixPath(QENV["app_dir"].replace("\\", "/"), True)
         _app.initQgis()
     cfg = json.load(open(os.environ["QGIS_TERRAIN_CFG"], encoding="utf-8"))
     if os.environ.get("QGIS_TERRAIN_MODE", "build") == "prep":

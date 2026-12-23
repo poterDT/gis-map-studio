@@ -38,85 +38,150 @@
 | 等高线地形图（matplotlib 备选） | `scripts/render_contour_map.py` | 指定 DEM 方案或备选时用 |
 | 交通分布图 / 主题线路规划图 | `scripts/route_prep_local.py` → `render_traffic_route_map.py` / `render_route_global.py` | 主路网建图 → snap → 最短路 → plan pkl → 渲染；`--bg`、`--legend-strip` |
 | 行政区划图 | DataV 官方边界 / 本地 shp + `scripts/mapkit.py` | 禁手画边界 |
-| MCP 后端任务 | `config/backends.json` 注册：qgis / pure-python / arcmap / pro / geoserver | 接入 4 步见 `backends/<name>.md`；多后端走 MCPHub 聚合 |
+| MCP 后端任务 | `config/backends.json`（只放占位符）+ `scripts/backends.py` 解析：qgis / pure-python / arcmap / pro / geoserver | 自带 pure-python 后端实现；qgis 后端由 `-WithMcp` 装上游 `qgis-mcp`（GPL）。接入见 `backends/<name>.md` |
+| 环境体检 | `scripts/doctor.py` | 解释器 / PyQGIS / GDAL / 字体 / 工作目录 / 后端，逐项给修复命令 |
 | 数据体检 | `scripts/data_lint.py` | 只读：结构 / 坐标系 / 范围 / NaN / 重复 + manifest |
+
+---
+
+## 一键安装（Windows，推荐）
+
+把本目录放进 agent 的 skills 目录，然后跑一条命令 —— **没装 QGIS 就连 QGIS 一起装**：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File install\install_windows.ps1
+# 连 MCP 后端一起准备：  -WithMcp
+# 只看计划不下载：        -DryRun
+# 已经手工装过 QGIS：     -SkipQgis
+```
+
+它按顺序做六件事，任何一步失败都直接告诉你缺什么、怎么补：
+
+| # | 动作 | 说明 |
+|---|---|---|
+| 1 | 探测 QGIS | 走 `scripts/qgis_env.py`（环境变量 → 配置 → PATH → 常见安装位扫描），**已装就跳过下载** |
+| 2 | 装 QGIS | 解析 `download.qgis.org` 上最新 LTR MSI → 校验 `.sha256sum` → `msiexec /qn` 静默安装（约 1.3 GB） |
+| 3 | 写本机配置 | 探测到的 QGIS 根目录写进 `config/env.local.json`（**已 gitignore，不会提交**） |
+| 4 | 补字体 | 机上没有中文字体时下载 Noto Sans/Serif SC（OFL，可再分发） |
+| 5 | 体检 | 跑 `scripts/doctor.py`：解释器 / PyQGIS / GDAL / 字体 / 工作目录 / 后端，逐项给修复命令 |
+| 6 | `-WithMcp` | 建独立 venv，装 `qgis-mcp`（GPL 上游项目）与 pure-python 后端依赖，再打印后端状态 |
+
+装完自检两条：
+
+```powershell
+<QGIS目录>\apps\Python3*\python.exe scripts\doctor.py    # 环境逐项体检
+<QGIS目录>\apps\Python3*\python.exe tests\smoke.py       # 真渲染一张 PNG 验证链路
+```
+
+> 不需要装 QGIS 的场景：只做行政区划 / 线路规划这类 **matplotlib** 出图的活，`scripts/render_*.py`
+> 在系统 Python 里也能跑；凡是 `qgis_terrain.py`、`puji_contours.py` 这类 PyQGIS 脚本则必须有 QGIS。
 
 ---
 
 ## 环境要求
 
-- **Windows**（脚本按 Windows 路径与 PowerShell 口径编写；Linux/macOS 需自行改写路径层）
-- **QGIS LTR**（默认装在 `D:\QGIS`，其它位置改 `config/` 与脚本里的 PATH 前置）
-- QGIS 自带 **Python 3.12**（默认 `D:\QGIS\apps\Python312\python.exe`）
-  已装：numpy / scipy / shapely / networkx / matplotlib / PIL / GDAL / pypdf
-- 字体（R-05 白名单）：SimSun / NSimSun / STZhongsong / FangSong / KaiTi / STKaiti /
-  Microsoft YaHei / SimHei / DengXian / Georgia / Times New Roman
+- **Windows 10/11**（脚本按 Windows 路径与 PowerShell 口径编写；Linux/macOS 需自行改写路径层）
+- **QGIS LTR 3.28+**，用**它自带的 Python**（`apps\Python3*\python.exe`）—— 已含
+  GDAL / numpy / scipy / shapely / matplotlib / PIL，不需要 pip 另外装
+- **一款中文字体**（R-05 白名单：SimSun / NSimSun / STZhongsong / FangSong / KaiTi /
+  STKaiti / Microsoft YaHei / SimHei / DengXian / Georgia / Times New Roman）。
+  缺字体不再靠运气：`scripts/fonts.py` 会替代，一款中文字体都没有时安装器自动下 Noto
+- 磁盘 ~2 GB（QGIS 本体 1.3 GB）
 
-headless 渲染三件套必须设置：
+**QGIS 装在哪由 `scripts/qgis_env.py` 解析，不再写死在脚本里。** 解析顺序：
+
+```
+1) 环境变量 GIS_QGIS_PREFIX
+2) config/env.local.json 的 qgis_prefix（安装器写入）
+3) PATH 里的 qgis-ltr-bin.exe
+4) 常见安装位扫描：C:\OSGeo4W / D:\QGIS / C:\Program Files\QGIS 3.* / %LOCALAPPDATA%\Programs\QGIS*
+```
+
+headless 渲染所需的 `PATH / PYTHONPATH / QT_QPA_PLATFORM / QT_QPA_FONTDIR / QGIS_PREFIX_PATH`
+全部由 `qgis_env.apply()` 在脚本内注入（含 Windows 的 `os.add_dll_directory`，
+否则 `_core.pyd` 会报「找不到指定的模块」）。手工设也行：
 
 ```bat
 set QT_QPA_PLATFORM=offscreen
 set QT_QPA_FONTDIR=C:\Windows\Fonts
 set QGIS_HEADLESS=1
-set PYTHONPATH=D:\QGIS\apps\qgis-ltr\python;D:\QGIS\apps\qgis-ltr\python\plugins
+set GIS_QGIS_PREFIX=<QGIS根目录>
 ```
+
+**一个真实踩过的坑**：机器上装了 JDK、MySQL Shell、微信开发者工具这类软件后，它们的 `bin`
+会被塞进 PATH，里面带同名 DLL（`zip.dll` 之类）。Windows 的加载器会先在 PATH 里按名字找到
+那些 DLL，于是 `import qgis.core` 报 `DLL load failed while importing _core: 找不到指定的模块`
+——**跟 QGIS 装没装对一点关系都没有**。`qgis_env.apply()` 的做法是：把 QGIS 的 bin 目录提到
+PATH 最前，再把「含同名 DLL 的其他目录」在本进程内临时剔除（系统目录永不剔除），并在
+`doctor.py` 里打一行 `PATH 遮蔽` 告警，让你知道它替你挡了什么。副作用只有一个：那些目录里的
+命令行工具在本进程里要写全路径才能调。
+
+| 环境变量 | 作用 | 默认 |
+|---|---|---|
+| `GIS_QGIS_PREFIX` | QGIS 根目录 | 自动探测 |
+| `GIS_MAPS_CFG_DIR` | 配置目录覆盖 | `<skill>/config` |
+| `QGIS_TERRAIN_WORK` | 地形工作目录 | `~/gis_work` |
+| `GIS_MAPS_TRAFFIC_BASE` | 路网底图数据目录 | `config/graphics_defaults.json` 的 `base_dir` |
+| `GIS_MAPS_MCP_PY` | MCP 独立 venv 解释器 | `%LOCALAPPDATA%\gis-map-studio\venv-mcp` |
 
 > QGIS 自带 Python **没有 ssl 模块**，所有 HTTPS 取数一律走 `curl`。
 
 ---
 
-## 安装
+## 安装（作为 Skill）
 
 本仓库就是一个 Skill 目录（`SKILL.md` 在根）。放进宿主的 skills 目录即可：
 
 ```
 <skills-root>/gis-map-studio/
     SKILL.md
-    references/  scripts/  config/  assets/  tests/  backends/  archive/
+    install/  scripts/  config/  references/  backends/  tests/  assets/  archive/
 ```
 
 宿主读取 `SKILL.md` front-matter 的 `name` 与 `description` 决定何时触发。
+**装完先跑 `install\install_windows.ps1`**（已装 QGIS 时它只做配置回写与体检，很快）。
 
 ---
 
-## 换机安装前提（先读这一节，能省掉一次「装完跑不起来」）
+## 换机契约：原来会卡住的地方，现在怎样了
 
-本技能是在一台已经配好 QGIS 的机器上长出来的，**不是开箱即用的 pip 包**。换到别人的电脑上，
-下面六项是实际会卡住的地方，按此顺序排查：
+| 原来 | 现在 |
+|---|---|
+| 8 处写死 `D:\QGIS`（`qgis_terrain` / `puji_contours` / 两个 route 渲染 / 3 个模板 / 回归） | 全部改为 `qgis_env.apply()` 探测注入，脚本里**没有任何绝对路径**；`T1.portable.no_abs_path` 是回归硬门，谁再写死就红 |
+| 只能在 QGIS Python 里跑 | 这条**保留**（PyQGIS 无 pip 可行解），但安装器直接装 QGIS + 用它的 Python，不需要你判断 |
+| `backends.json` 五个后端指向本机 | 改成占位符 `{PY} {SKILL} {QGIS_PREFIX} {MCP_PY} {HOME}`，由 `scripts/backends.py` 解析；`-WithMcp` 一步装好 `qgis-mcp` 与 pure-python 后端 |
+| 回归绑本机数据，新机器必红 | T3/T5 检测不到数据即 **SKIP 并打印原因**，不再 FAIL；新增 `tests/smoke.py` 做无数据冒烟 |
+| 字体缺失静默掉字 | `scripts/fonts.py` 做替代链 + Noto 兜底；`doctor.py` 把「缺失→替代」逐条列出；QGIS 侧 `install_qt()` 注册内置字体 |
+| 外网取数有地域性（DataV / Overpass / terrarium） | **归使用者**：本仓库不带底图数据，数据源按 `references/data.md` 自备；取数失败会以明确 timeout 呈现 |
 
-| # | 阻碍 | 具体位置 | 怎么解 |
-|---|---|---|---|
-| 1 | **脚本里写死了 `D:\QGIS`** | `qgis_terrain.py:32/755`、`puji_contours.py:16`、`render_route_global.py:17`、`render_traffic_route_map.py:17`，`templates/` 三份参考实现，`tests/regression.py` 4 处 | 改 QGIS 安装目录时，替换脚本顶部 `PATH` 前置串与 `_app.setPrefixPath()`；或先在本机 `mklink /D D:\QGIS <真实目录>` 顶着 |
-| 2 | **只能在 QGIS 自带 Python 里跑** | 7 个脚本顶层 `from osgeo import ...`；`qgis_terrain.py` 还顶层 `from qgis.core import ...` | 用 `D:\QGIS\apps\Python312\python.exe`（或对应版本），**不要**用系统 Python + pip 装 GDAL/QGIS——这条路在 Windows 上基本走不通 |
-| 3 | **`config/backends.json` 五个后端全指向本机路径** | `C:\tools\qgis-mcp\`、`C:\tools\gis-universal-mcp\`、`C:\Python27\ArcGIS10.8\`、`ArcGIS\Pro\bin\Python\envs\` | 只用本地 QGIS 的话，`backends.json` 可以整份不管；要用 MCP 后端，按 `backends/<name>.md` 四步改写 `cmd/cwd/args` |
-| 4 | **回归用例绑定本机数据** | `tests/regression.py` T3 要求 `~/gis_work` 下有 `cfg_TERR1~3.json` 与三张 3507×2480 成图；T5 要求 stops/plan + sha256 | 新机器首跑 T3/T5 必然红，属**预期**；只改脚本时跑 T1/T2/T4 即可，或按注释补 `skip` |
-| 5 | **字体缺失 → 直接缺字** | R-05 白名单：SimSun / NSimSun / STZhongsong / FangSong / KaiTi / STKaiti / Microsoft YaHei / SimHei / DengXian / Georgia / TNR | 非中文 Windows 先装中文字体；脚本没有字体存在性预检，缺字只会在成图上暴露 |
-| 6 | **外网取数有地域性** | DataV `geo.datav.aliyun.com`（国内域名）、Overpass 三镜像、DEM terrarium；QGIS Python **无 ssl**，HTTPS 只能走 `curl`，而 `curl` 会吃系统代理 | 海外环境自备边界数据；代理坏掉时会表现为「取数 timeout」而非报错，先 `curl -I` 验一条 |
-
-另外两处整洁性问题（不影响运行，但会硌到工具链）：`scripts/templates/admin_yunnan_ref.py`、
-`traffic_kunming_ref.py` 带 UTF-8 BOM，`ast.parse` 会报 `invalid non-printable character U+FEFF`；
-仓库**没有** `requirements.txt` 与 CI，依赖面是 matplotlib / numpy / shapely / GDAL / scipy / networkx / PIL。
-
-> 一句话：**先装 QGIS LTR，再用它自带的 Python 跑，路径按第 1 条改掉，其余都能容忍。**
+还剩一处**故意不修**：
+- 本仓库不含 `requirements.txt`：依赖面就是 QGIS 自带的那个栈，写 `requirements.txt` 反而误导人直接用系统 Python 装 GDAL。
 
 ---
 
 ## 快速开始
 
-```bat
-:: 0) 数据体检（只读，先跑再画）
-python scripts\data_lint.py
+```powershell
+# 先定位 QGIS 自带 python（装完一次就够）
+$PY = (python scripts\qgis_env.py --json | ConvertFrom-Json).python
 
-:: 1) 地形图（模板法）
-python scripts\qgis_terrain.py prep  --cfg config\terrain_xxx.json
-python scripts\qgis_terrain.py build --cfg config\terrain_xxx.json
+# 0) 环境体检（只读，先跑再画）
+& $PY scripts\doctor.py
 
-:: 2) 主题线路图
-python scripts\route_prep_local.py --stops stops.json --out plan.pkl --key metro --label "示例主题"
-python scripts\render_traffic_route_map.py --theme metro --plan plan.pkl --out out\图名_v1.png --preview
+# 1) 数据体检（只读）
+& $PY scripts\data_lint.py
 
-:: 3) 回归（改过脚本/配置才跑）
-python tests\regression.py
+# 2) 地形图（模板法）
+& $PY scripts\qgis_terrain.py prep  --cfg config\terrain_xxx.json
+& $PY scripts\qgis_terrain.py build --cfg config\terrain_xxx.json
+
+# 3) 主题线路图
+& $PY scripts\route_prep_local.py --stops stops.json --out plan.pkl --key metro --label "示例主题"
+& $PY scripts\render_traffic_route_map.py --theme metro --plan plan.pkl --out out\图名_v1.png --preview
+
+# 4) 回归 / 冒烟（改过脚本或换过机器才跑）
+& $PY tests\regression.py
+& $PY tests\smoke.py
 ```
 
 工作目录默认 `~/gis_work`，可用环境变量覆盖：`QGIS_TERRAIN_WORK`、`GIS_MAPS_TRAFFIC_BASE`、
@@ -139,17 +204,14 @@ python tests\regression.py
 
 ```
 SKILL.md                      主文件：能力表 / 工作流 A–E / 验收闸门 / 资源索引
-references/
-  pitfalls.md                 R/K 五字段规则表（生成前必读）+ 三零门 + 死路清单
-  pitfalls-mcp.md             MCP / Windows 桥接八大坑组
-  interaction-checklist.md    双模路由、G1–G8 槽位梯、三级确认门、话术
-  backend-routing.md          任务类型 → 后端映射、降级链
-  layout-guide.md             布局常量 / 三要素决策树 / 字号色彩
-  action-guide.md             需求总账 R 系列、口径裁决 C 表
-  data.md                     数据源 / 投影 / 字体 / 资产来源
-  inbox.md                    新坑草稿区
-backends/                     qgis / arcmap / pro / geoserver / pure-python 接入 4 步
+install/
+  install_windows.ps1         一键安装：探测/下载/静默装 QGIS → 写配置 → 字体 → 体检 → 可选 MCP
+  README.md                   安装器参数与常见失败
 scripts/
+  qgis_env.py                 ★ QGIS 环境解析（前缀/python/PATH/sys.path/DLL 目录），全库唯一入口
+  fonts.py                    ★ 字体可用性治理（替代链 + Noto 兜底 + Qt 注册）
+  backends.py                 ★ 后端注册表解析（{PY}/{SKILL}/{MCP_PY} 占位符 → 真路径）
+  doctor.py                   ★ 环境体检（一条命令说清哪一步会挂）
   qgis_terrain.py             模板法地形主脚本
   mapkit.py                   共享排版（色板 / 图例 / 比例尺 / 指北针）
   render_traffic_route_map.py 局部线路图渲染
@@ -158,9 +220,14 @@ scripts/
   data_lint.py                只读数据体检 + manifest
   mcp_stdio_clean_server.py   MCP stdio 洁净模板（stdout 单行 JSON-RPC）
   templates/                  已验收参考实现
-config/                       全部外置参数
+backends/
+  servers/pure_python_server.py   自带 pure-python MCP 后端（MIT，不依赖 QGIS GUI）
+references/                   R/K 规则表、坑位、槽位梯、后端路由、布局、数据源
+config/                       全部外置参数（backends.json 只放占位符）
 assets/compass_north.png      指北针资产
-tests/regression.py           回归用例 1–5
+tests/
+  smoke.py                    无数据冒烟：QGIS 起引擎 → 出 PNG → 验中文取字
+  regression.py               回归用例 1–5（缺数据自动 SKIP）
 archive/                      历史规则资产（只读证据，v7/v8 追溯用）
 CHANGELOG.md                  版本记录（每单 +1）
 ```
@@ -183,9 +250,15 @@ CHANGELOG.md                  版本记录（每单 +1）
 - 只覆盖**现代图种**（等高线、交通/线路、行政区划）。历史地图等其它图种需要自行补执行器，
   本仓库不内置历史底图与其投影处理。
 - `scripts/puji_contours.py`、`scripts/render_route_map.py` 为 **DEPRECATED**，仅留作回归与算法参考。
-- 路径层默认 Windows + `D:\QGIS`；换机器只需改 PATH 前置与 `config/`。
+- **Windows only**（路径层、PowerShell、Word COM 口径）。Linux/macOS 需自行改写，不算支持范围。
 - 本仓库**不含任何底图数据**。行政区划走 DataV 官方边界或自有 shp；DEM 走公开源；
   数据版权与使用条款由使用者自行遵守。
+- **许可分层**（重要）：
+  - 本仓库代码 = **MIT**；
+  - `qgis-mcp`（QGIS 驱动后端）是**上游 GPL-2.0 独立项目**，本仓库**不分发**它，
+    只由安装器 `-WithMcp` 在你的机器上按需安装 —— 因此不要把它拷进本仓库再以 MIT 发布；
+  - ArcGIS Pro / ArcMap 为闭源商业软件，仓库内只有接入说明，不含任何代码；
+  - 字体：仓库不含系统字体；兜底的 Noto Sans/Serif SC 为 **SIL OFL 1.1**，可自由再分发。
 
 ---
 

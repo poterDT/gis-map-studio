@@ -45,11 +45,23 @@ description: 通用 GIS 地图与空间任务生成底座（面向所有用户�
 
 ## 环境（详版 references/data.md）
 
-- Python 固定 `D:\QGIS\apps\Python312\python.exe`；用 osgeo 前 PATH 前置 `D:\QGIS\apps\qgis-ltr\bin;D:\QGIS\bin;D:\QGIS\apps\qt5\bin`；pip 不可用（只用已装 numpy/scipy/shapely/networkx/matplotlib/PIL/GDAL/pypdf）。
-- QGIS headless：`QT_QPA_PLATFORM=offscreen` + `QT_QPA_FONTDIR=C:\Windows\Fonts` + `QGIS_HEADLESS=1` + PYTHONPATH=`D:\QGIS\apps\qgis-ltr\python;D:\QGIS\apps\qgis-ltr\python\plugins`；QGIS python 无 ssl → HTTPS 走 curl。
+- **QGIS 位置不写死**：一律 `import qgis_env; QENV = qgis_env.apply()`（在 `from osgeo`/`from qgis.core` **之前**）。
+  解析顺序：`GIS_QGIS_PREFIX` → `config/env.local.json` → PATH 里的 `qgis-ltr-bin.exe` → 常见安装位扫描。
+  `apply()` 负责 PATH、`PYTHONPATH`、`sys.path`、`os.add_dll_directory`、`QT_QPA_*`、`QGIS_PREFIX_PATH`。
+  它还会把 QGIS 的 bin 前置、并在本进程内剔除「含同名 DLL 的其他 PATH 目录」（JDK / MySQL Shell /
+  微信开发者工具等），这是 `ImportError: DLL load failed while importing _core` 的真实外因；
+  `doctor.py` 会打一行 `PATH 遮蔽` 说明剔了谁。**不要绕过 `apply()` 自己拼 PATH。**
+- **首装/换机**：跑 `install\install_windows.ps1`（没装 QGIS 会下载最新 LTR MSI 静默安装并回写配置）。
+  自检：`scripts/doctor.py`（逐项 + 修复命令）、`tests/smoke.py`（真渲染一张 PNG）。
+- **字体不靠运气**：`scripts/fonts.py` 做 R-05 替代链（`pick()`）与 Noto 兜底（`--fetch`），
+  QGIS 侧 `install_qt()` 注册内置字体；缺字不再静默发生，`doctor.py` 会列「缺失→替代」。
+- **解释器**：用 QGIS 自带的 Python（`apps\Python3*\python.exe`），pip 不可用；已装 numpy/scipy/shapely/
+  networkx/matplotlib/PIL/GDAL/pypdf。QGIS python 无 ssl → HTTPS 走 curl（注意系统代理会吃掉 curl）。
+- **后端**：`config/backends.json` 只放占位符（`{PY} {SKILL} {QGIS_PREFIX} {MCP_PY} {HOME}`），
+  由 `scripts/backends.py` 解析；`install_windows.ps1 -WithMcp` 一次装好 qgis-mcp 与 pure-python 后端。
 - 补丁/脚本一律 Write 成 `.py` 再跑（PowerShell 内联 `python -c` 三引号必炸）；PS 产物读 `utf-8-sig`；Word COM `SaveAs2(…,7)` 产物按 cp936 读。
 - **所有可调参数在 `config/`**：`config/graphics_defaults.json`、`config/traffic_themes.json`、`config/backends.json`；改口径改 JSON，不改代码；`GIS_MAPS_CFG_DIR` 可换配置目录，`GIS_MAPS_TRAFFIC_BASE` 可换数据根。
-- MCP Server 骨架：`scripts/mcp_stdio_clean_server.py`（stdio 洁净模板：stdout 只单行 JSON-RPC、日志全 stderr、stdin EOF 看门狗）。
+- MCP Server 骨架：`scripts/mcp_stdio_clean_server.py`（stdio 洁净模板：stdout 只单行 JSON-RPC、日志全 stderr、stdin EOF 看门狗）；自带的 pure-python 后端实现见 `backends/servers/pure_python_server.py`。
 
 ## 工作流 A：等高线地形图 · matplotlib 路线（备选；默认走 D）
 

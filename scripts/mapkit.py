@@ -24,6 +24,16 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 from PIL import Image
 
+import sys as _sys
+_sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fonts as _fonts   # 字体缺失 → 自动替代（见 scripts/fonts.py）
+
+FONTS = {}
+def _f(name):
+    """白名单字体名 → 本机可用家族；未初始化时直接查。"""
+    return FONTS.get(name) or _fonts.pick(name)
+
+
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
 COMPASS = os.path.normpath(os.path.join(ASSETS, "compass_north.png"))
 
@@ -85,11 +95,18 @@ TEMPLATES = {
                          title_font="SimSun", item_font="FangSong", num_font="Georgia"),
 }
 
+# 模板字体名按本机可用性解析（避免机房/新机缺字直接掉字）
+for _t in TEMPLATES.values():
+    for _k in ("title_font", "item_font", "num_font"):
+        if _k in _t:
+            _t[_k] = _fonts.pick(_t[_k])
+
 
 def setup_fonts():
-    plt.rcParams["font.family"] = "SimHei"
-    plt.rcParams["axes.unicode_minus"] = False
-    # 禁用清单：Source Han Serif SC（缺 ASCII 空格/中点/全角标点，出豆腐块）
+    """按本机实际字体设置 matplotlib；缺失时用替代字体并提示（不再静默出豆腐块）。"""
+    global FONTS
+    FONTS = _fonts.patch_matplotlib()
+    # 禁用清单：Source Han Serif SC 原版（缺 ASCII 空格/中点/全角标点，出豆腐块）
 
 
 def new_page(title, km_w, km_h, dpi=110, title_size=28.0):
@@ -98,7 +115,7 @@ def new_page(title, km_w, km_h, dpi=110, title_size=28.0):
     FIG_W, FIG_H = 11.69, 8.27
     fig = plt.figure(figsize=(FIG_W, FIG_H), dpi=dpi, facecolor="#FFFFFF")
     fig.text(0.5, 0.951, title, ha="center", va="center", fontsize=title_size,
-             color="black", family="SimSun", fontweight="bold")
+             color="black", family=_f("SimSun"), fontweight="bold")
     FY0, FH = 0.038, 0.856
     FW = FH * FIG_H * (km_w / km_h) / FIG_W
     if FW > 0.94:
@@ -243,9 +260,9 @@ def scalebar(ov, L, km_w, pos="br", bar_km=None):
     for v in marks:
         lab = ("%g" % round(v, 3))
         ov.text(bx + bar_frac * v / bar_km, by + bh + 0.006, lab, ha="center", va="bottom",
-                fontsize=9.0, color=T["ink"], zorder=8, family="Georgia")
+                fontsize=9.0, color=T["ink"], zorder=8, family=_f("Georgia"))
     ov.text(bx + bar_frac + 0.011, by + bh / 2, "千米", ha="left", va="center",
-            fontsize=9.8, color=T["ink"], zorder=8, family="FangSong")
+            fontsize=9.8, color=T["ink"], zorder=8, family=_f("FangSong"))
     return (x, y, x + w, y + h)
 
 

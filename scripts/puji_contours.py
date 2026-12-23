@@ -13,7 +13,14 @@
 依赖：QGIS Python (numpy/scipy/shapely/networkx/GDAL)。
 """
 import os, sys, json, math, argparse, random
-os.environ["PATH"] = r"D:\QGIS\apps\qgis-ltr\bin;D:\QGIS\bin;D:\QGIS\apps\qt5\bin;" + os.environ["PATH"]
+# --- 环境引导：探测 QGIS（不写死 D:\QGIS），注入 PATH / PYTHONPATH / QT_* ---
+import sys as _sys
+_HERE = os.path.dirname(os.path.abspath(__file__))
+for _p in (_HERE, os.path.dirname(_HERE)):
+    if _p not in _sys.path:
+        _sys.path.insert(0, _p)
+import qgis_env as _qenv
+QENV = _qenv.apply()
 import numpy as np
 from scipy import ndimage as ndi
 from osgeo import gdal

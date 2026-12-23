@@ -1,10 +1,17 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """云南省行政区划图 —— 依据 实习数据/ex4/云南县界.shp 制作
 ArcMap 布局要素：标题、图例（所属州 唯一值 + 云南省县界 <其他所有值>）、指北针、比例尺、图框。
 注：县名标注用 仿宋(FangSong)，SimSun 在 200dpi 小字号下因内嵌点阵会掉字。
 """
 import os, math
-os.environ["PATH"] = r"D:\QGIS\apps\qgis-ltr\bin;D:\QGIS\bin;D:\QGIS\apps\qt5\bin;" + os.environ["PATH"]
+# --- 环境引导：探测 QGIS（不写死 D:\QGIS），注入 PATH / PYTHONPATH / QT_* ---
+import sys as _sys
+_HERE = os.path.dirname(os.path.abspath(__file__))
+for _p in (_HERE, os.path.dirname(_HERE)):
+    if _p not in _sys.path:
+        _sys.path.insert(0, _p)
+import qgis_env as _qenv
+QENV = _qenv.apply()
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")

@@ -1,21 +1,29 @@
 # -*- coding: utf-8 -*-
-"""回归用例 1–5（v8 清洗验收）：证明「洗了没洗坏」。
-运行：D:\\QGIS\\apps\\Python312\\python.exe tests/regression.py
+"""回归用例 1–5（v10 可移植化）：证明「洗了没洗坏、换机没换坏」。
+
+运行：<QGIS python> tests/regression.py
 用例：
-  T1 配置等价：config/*.json 与 v7 硬编码逐项一致；脚本源码不再含旧硬编码字面量
-  T2 参数接入：argparse 默认值经 AST 检查均来自 config（contour→_CD / traffic→_TD）且键名正确；旧脚本带 DEPRECATED
-  T3 地形成图：三张 v2 PNG 存在、3507×2480、cfg 图名＝云南普洱地形图（X幅）、cfg out 指向成图
+  T1 配置等价 + 无硬编码：config/*.json 与口径一致；全库源码不含 D:\\QGIS 之类绝对路径
+  T2 参数接入：argparse 默认值经 AST 检查均来自 config；旧脚本带 DEPRECATED
+  T3 地形成图：三张 v2 PNG 存在、3507×2480（**缺本机数据时自动 SKIP**）
   T4 mapkit：TEMPLATES 键齐全；nice_bar_km 算术 + 条长占比在 0.15–0.25
-  T5 数据体检：data_lint.py 只读 PASS、manifest passed、sha256 与现盘一致、运行前后数据 mtime 不变
+  T5 数据体检：data_lint.py 只读 PASS、sha256 与现盘一致（**缺数据时自动 SKIP**）
+
+换机说明：T3/T5 依赖本机业务数据（DEM、路网 pkl），新机器上必然 SKIP 而不是 FAIL；
+只用本地脚本能力时跑 T1/T2/T4 + tests/smoke.py 即可。
 """
 import ast, hashlib, io, json, os, subprocess, sys, time
 
 SK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(SK, "scripts")
 CFG = os.path.join(SK, "config")
-WORK1 = os.path.expanduser("~/gis_work")
-PY = r"D:\QGIS\apps\Python312\python.exe"
-RESULTS = []
+WORK1 = os.environ.get("QGIS_TERRAIN_WORK") or os.path.expanduser("~/gis_work")
+sys.path.insert(0, SCRIPTS)
+import qgis_env  # noqa: E402
+
+ENV = qgis_env.info()
+PY = (ENV.get("python") if ENV.get("ok") else None) or sys.executable
+RESULTS, SKIPPED = [], []
 
 
 def check(name, cond, detail=""):
@@ -24,11 +32,16 @@ def check(name, cond, detail=""):
         print("   FAIL:", name, "|", detail)
 
 
+def skip(name, reason):
+    SKIPPED.append((name, reason))
+    print("   SKIP:", name, "|", reason)
+
+
 def load_cfg(fn):
     return json.load(io.open(os.path.join(CFG, fn), encoding="utf-8"))
 
 
-# ---------------- T1 配置等价 ----------------
+# ---------------- T1 配置等价 + 无硬编码 ----------------
 def t1():
     g = load_cfg("graphics_defaults.json"); th = load_cfg("traffic_themes.json")
     t = g["traffic"]
@@ -53,7 +66,6 @@ def t1():
         check("T1.theme." + k, th[k]["title"] == ti and th[k]["pt_label"] == pl and th[k]["stop"] == st)
     check("T1.greenway.route_label", th["greenway"].get("route_label") == "骑行线路")
     c = g["contour"]
-    # contour 默认值：v8 清洗时按口径裁决 C4（扫描实证 2.5/10）、C7（署名普洱）有意更新，其余与 v7 硬编码一致
     check("T1.contour", (c["title"], c["interval"], c["index_every"], c["legend_pos"], c["min_label_len"], c["tpl"], c["max_dev"], c["scale_pos"], c["label_hw"], c["legend_ncols"]) ==
           ("云南普洱局部地形图", 2.5, 10.0, "tr", 150.0, "contour_brown", 4.6, "br", 112.0, 1))
     r = g["route_prep"]
@@ -61,17 +73,40 @@ def t1():
     te = g["terrain"]
     check("T1.terrain", te["label_grid_mm"] == 0.0 and te["label_repeat_mm"] == 55.0 and te["sheet_font"].lower().endswith("simsun.ttc"))
     dl = g["data_lint"]
-    check("T1.data_lint", dl["base_dir"].replace("\\", "/").endswith("new-chat/_map_work") and "km_layers.pkl" in dl["files"] and len(dl["files"]) == 7)
+    check("T1.data_lint", "gis_work" in dl["base_dir"].replace("\\", "/") and "km_layers.pkl" in dl["files"] and len(dl["files"]) == 7)
     # 源码不再残留旧硬编码字面量
-    for fn, banned in [("render_route_global.py", ["1300.0", "520, 340", "FW = 0.70", "1600]", "r=300.0", "r=350.0", "14 * PT", "THEMES = {", "_map_work\""]),
-                       ("render_traffic_route_map.py", ["1300.0", "520, 340", "FW = 0.70", "1600]", "r=300.0", "r=350.0", "14 * PT", "THEMES = {", "_map_work\""]),
+    for fn, banned in [("render_route_global.py", ["1300.0", "520, 340", "FW = 0.70", "1600]", "r=300.0", "r=350.0", "14 * PT", "THEMES = {"]),
+                       ("render_traffic_route_map.py", ["1300.0", "520, 340", "FW = 0.70", "1600]", "r=300.0", "r=350.0", "14 * PT", "THEMES = {"]),
                        ("render_contour_map.py", ['default="云南普吉局部地形图"', "default=10,", "default=50,", "default=4.6,", "default=112.0"]),
                        ("route_prep.py", ["range(6)", "dev > 700"]),
-                       ("route_prep_local.py", ["dev > 700", "straight * 2.5", "_map_work\""]),
+                       ("route_prep_local.py", ["dev > 700", "straight * 2.5"]),
                        ("qgis_terrain.py", ["simsun.ttc\", 30", 'cfg.get("label_grid_mm", 0)', 'cfg.get("label_repeat_mm", 55.0)'])]:
         src = io.open(os.path.join(SCRIPTS, fn), encoding="utf-8").read()
         bad = [b for b in banned if b in src]
         check("T1.nohardcode." + fn, not bad, "残留=" + str(bad))
+    # v10：可移植性 —— 全库不得再出现写死的 QGIS 绝对路径 / 用户名目录
+    # （qgis_env.py 自身除外：它的职责就是列出候选安装位置并解释用法）
+    # 待查字面量放这里，避免本文件被自己的扫描规则命中
+    BAD_PATHS = ("D:" + "\\QGIS", "D:" + "/QGIS", "C:" + "\\tools\\", "C:" + "/tools/")
+    offenders = []
+    for root, _dirs, files in os.walk(SK):
+        if any(x in root for x in (".git", "__pycache__", "archive", "assets", "install")):
+            continue
+        for f in files:
+            if not f.endswith((".py", ".json", ".ps1")):
+                continue
+            if f == "qgis_env.py":
+                continue
+            p = os.path.join(root, f)
+            if os.path.abspath(p) == os.path.abspath(__file__):
+                continue  # 本文件自带待查字面量，排除自身
+            for i, line in enumerate(io.open(p, encoding="utf-8-sig", errors="replace").read().splitlines(), 1):
+                s = line.strip()
+                if s.startswith("#") or s.startswith("//"):
+                    continue
+                if any(bad in line for bad in BAD_PATHS):
+                    offenders.append("%s:%d" % (os.path.relpath(p, SK), i))
+    check("T1.portable.no_abs_path", not offenders, "写死路径=" + str(offenders[:6]))
     return True
 
 
@@ -107,6 +142,10 @@ def t2():
     for fn in ("render_traffic_route_map.py", "render_route_global.py", "render_contour_map.py", "route_prep.py", "route_prep_local.py", "qgis_terrain.py", "data_lint.py"):
         src = io.open(os.path.join(SCRIPTS, fn), encoding="utf-8").read()
         check("T2.uses_config." + fn, "import _gisconfig" in src)
+    # v10：需要 QGIS 的脚本都要走 qgis_env 引导
+    for fn in ("qgis_terrain.py", "render_traffic_route_map.py", "render_route_global.py", "puji_contours.py"):
+        src = io.open(os.path.join(SCRIPTS, fn), encoding="utf-8").read()
+        check("T2.uses_qgis_env." + fn, "import qgis_env" in src)
     return True
 
 
@@ -116,6 +155,9 @@ def t3():
     exp = [("cfg_TERR1.json", "地形绘制1_浅紫_普洱西北幅_v2.png", "云南普洱地形图（西北幅）"),
            ("cfg_TERR2.json", "地形绘制2_浅绿_普洱西南幅_v2.png", "云南普洱地形图（西南幅）"),
            ("cfg_TERR3.json", "地形绘制3_浅蓝_普洱东北幅_v2.png", "云南普洱地形图（东北幅）")]
+    if not all(os.path.exists(os.path.join(WORK1, c)) for c, _p, _t in exp):
+        skip("T3", "本机无地形用例数据（%s 下缺 cfg_TERR1~3.json）—— 属预期，见文档「换机说明」" % WORK1)
+        return True
     for cfg, png, title in exp:
         c = json.load(io.open(os.path.join(WORK1, cfg), encoding="utf-8-sig"))
         check("T3.title." + cfg, c.get("title") == title, str(c.get("title")))
@@ -149,19 +191,25 @@ def t4():
         bar = mk.nice_bar_km(km)
         frac = FW * bar / km
         check("T4.bar_frac(%.2f)=%.3f" % (km, frac), 0.15 <= frac <= 0.25 and abs(frac * km - FW * bar) < 1e-9)
+    # v10：模板字体名必须是本机可解析的（缺字自动替代后的结果）
+    check("T4.fonts_resolved", all(mk.TEMPLATES[k]["title_font"] for k in need))
     return True
 
 
 # ---------------- T5 data_lint 只读 ----------------
 def t5():
-    data_base = load_cfg("graphics_defaults.json")["data_lint"]["base_dir"]
+    data_base = os.path.expanduser(load_cfg("graphics_defaults.json")["data_lint"]["base_dir"])
     files = load_cfg("graphics_defaults.json")["data_lint"]["files"]
+    cands = [os.path.join(data_base, f.replace("/", os.sep)) for f in files]
+    if not all(os.path.exists(p) for p in cands):
+        skip("T5", "本机无体检数据（%s 下缺 %d 个文件之一）" % (data_base, len(files)))
+        return True
     mt0 = {f: os.path.getmtime(os.path.join(data_base, f)) for f in files}
     rep = os.path.join(WORK1, "reg_data_lint_report.json")
     man = os.path.join(WORK1, "reg_data_manifest.json")
     env = dict(os.environ); env["GIS_MAPS_TRAFFIC_BASE"] = data_base
-    qbin = r"D:\QGIS\apps\qgis-ltr\bin;D:\QGIS\bin;D:\QGIS\apps\qt5\bin"
-    env["PATH"] = qbin + ";" + env.get("PATH", "")
+    if ENV.get("ok"):
+        env["PATH"] = os.pathsep.join(ENV["bin_dirs"]) + os.pathsep + env.get("PATH", "")
     p = subprocess.run([PY, os.path.join(SCRIPTS, "data_lint.py"), "--manifest", man, "--report", rep],
                        capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     check("T5.exit0", p.returncode == 0, p.stdout[-300:] + p.stderr[-300:])
@@ -185,6 +233,8 @@ def t5():
 
 if __name__ == "__main__":
     t0 = time.time()
+    print("Python:", PY)
+    print("QGIS  :", ENV.get("prefix") if ENV.get("ok") else "(未找到 —— 部分用例将失败)")
     for fn in (t1, t2, t3, t4, t5):
         print("==", fn.__name__)
         try:
@@ -192,7 +242,10 @@ if __name__ == "__main__":
         except Exception as ex:
             check(fn.__name__ + ".exception", False, "%s: %s" % (type(ex).__name__, ex))
     bad = [r for r in RESULTS if not r[1]]
-    print("\nREGRESSION %d/%d PASS | elapsed %.1fs" % (len(RESULTS) - len(bad), len(RESULTS), time.time() - t0))
+    print("\nREGRESSION %d/%d PASS | SKIP %d | elapsed %.1fs"
+          % (len(RESULTS) - len(bad), len(RESULTS), len(SKIPPED), time.time() - t0))
+    for n, r in SKIPPED:
+        print("  SKIP", n, "-", r)
     for n, ok, d in bad:
         print("  FAIL", n, d)
     sys.exit(1 if bad else 0)
