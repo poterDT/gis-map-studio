@@ -1,0 +1,19 @@
+{
+  "scenic": {
+    "title": "昆明旅游景区线路规划图",
+    "pt_label": "景区",
+    "stop": "#1F6FB2"
+  },
+  "greenway": {
+    "title": "昆明城市绿道骑行线路规划图",
+    "pt_label": "绿道驿站",
+    "stop": "#1E7F4B",
+    "route_label": "骑行线路"
+  },
+  "univ": {
+    "title": "昆明高校路线规划图",
+    "pt_label": "高校",
+    "stop": "#6A3FB5",
+    "route_label": "大学路线"
+  }
+}

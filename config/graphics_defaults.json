@@ -1,0 +1,107 @@
+{
+  "traffic": {
+    "base_dir": "C:/Users/MR/Doubao/chats/2026-12-21/new-chat/_map_work",
+    "pad_m": 1300.0,
+    "near_stop_m": 300.0,
+    "near_stop_label_m": 350.0,
+    "crowd_radius_m": 1600.0,
+    "leader_pt": 14.0,
+    "occ_grid": [
+      520,
+      340
+    ],
+    "occ_weight_heavy": 40.0,
+    "occ_weight_light": 1.0,
+    "occ_safety_pad": 0.004,
+    "occ_search_step": 0.004,
+    "occ_edge_margin": 0.012,
+    "bar_target_frac": 0.2,
+    "bar_candidates_km": [
+      1,
+      2,
+      3,
+      4,
+      8
+    ],
+    "strip_frame_w": 0.7,
+    "dpi_preview": 110,
+    "dpi_final": 300,
+    "bg": {
+      "brown": {
+        "land": "#F4ECDD",
+        "panel": "#F4FAFC"
+      },
+      "green": {
+        "land": "#EFF6EC",
+        "panel": "#F6FBF3"
+      },
+      "purple": {
+        "land": "#F3EEF9",
+        "panel": "#FAF6EC"
+      },
+      "blue": {
+        "land": "#EDF3FA",
+        "panel": "#F7FAFD"
+      },
+      "yellow": {
+        "land": "#FBF3D5",
+        "panel": "#FFFCF0"
+      }
+    },
+    "global_stop_s": 96.0,
+    "global_stop_fs": 7.0,
+    "global_stop_gap_pt": 1.6,
+    "global_stop_leader_pt": 12.0
+  },
+  "contour": {
+    "title": "云南普洱局部地形图",
+    "interval": 2.5,
+    "index_every": 10.0,
+    "legend_pos": "tr",
+    "min_label_len": 150.0,
+    "tpl": "contour_brown",
+    "max_dev": 4.6,
+    "scale_pos": "br",
+    "label_hw": 112.0,
+    "legend_ncols": 1,
+    "dpi_preview": 110,
+    "dpi_final": 300
+  },
+  "route_prep": {
+    "snap_warn_m": 700.0,
+    "leg_straight_factor": 2.5,
+    "gcj_iterations": 6,
+    "drive_classes": [
+      "motorway",
+      "trunk",
+      "primary",
+      "secondary",
+      "tertiary",
+      "unclassified",
+      "residential",
+      "living_street",
+      "motorway_link",
+      "trunk_link",
+      "primary_link",
+      "secondary_link",
+      "tertiary_link"
+    ]
+  },
+  "terrain": {
+    "label_grid_mm": 0.0,
+    "label_repeat_mm": 55.0,
+    "sheet_font": "C:/Windows/Fonts/simsun.ttc"
+  },
+  "data_lint": {
+    "base_dir": "C:/Users/MR/Doubao/chats/2026-12-21/new-chat/_map_work",
+    "files": [
+      "km_layers.pkl",
+      "km_roads_rails_v2.pkl",
+      "km_water_parks.pkl",
+      "km_osm.json",
+      "route_plan.pkl",
+      "route_plan_skill.pkl",
+      "_set7/route_plan_greenway.pkl"
+    ]
+  }
+}

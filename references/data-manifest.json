@@ -1,0 +1,528 @@
+{
+ "schema": "gis-homework-maps/data-manifest@v8",
+ "base": "C:/Users/MR/Doubao/chats/2026-12-21/new-chat/_map_work",
+ "read_only": true,
+ "generated_at": "2026-12-22 02:10:09",
+ "km_layers": {
+  "keys": [
+   "parks",
+   "tour",
+   "pow",
+   "peaks",
+   "roads",
+   "rails",
+   "bbox"
+  ],
+  "parks": {
+   "type": "dict",
+   "n": 40
+  },
+  "tour": {
+   "type": "dict",
+   "n": 18
+  },
+  "pow": {
+   "type": "dict",
+   "n": 23
+  },
+  "peaks": {
+   "type": "dict",
+   "n": 24
+  },
+  "roads": {
+   "type": "dict",
+   "n": 54
+  },
+  "rails": {
+   "type": "dict",
+   "n": 5
+  },
+  "bbox": {
+   "type": "tuple",
+   "n": 4
+  },
+  "parks_extent_utm": [
+   258983,
+   282801,
+   2759779,
+   2783589
+  ],
+  "tour_extent_utm": [
+   257812,
+   282602,
+   2761545,
+   2783209
+  ],
+  "pow_extent_utm": [
+   260210,
+   276306,
+   2762261,
+   2783023
+  ],
+  "peaks_extent_utm": [
+   259068,
+   283707,
+   2760131,
+   2782090
+  ],
+  "counts": {
+   "parks": 40,
+   "tour": 18,
+   "pow": 23,
+   "peaks": 24,
+   "roads": 54,
+   "rails": 5
+  },
+  "extent": [
+   258983,
+   282801,
+   2759779,
+   2783589
+  ],
+  "crs": "EPSG:32648 (UTM 48N, m)"
+ },
+ "km_roads_rails_v2": {
+  "roads_layers": {
+   "trunk": {
+    "names": 27,
+    "lines": 56
+   },
+   "primary": {
+    "names": 55,
+    "lines": 164
+   },
+   "secondary": {
+    "names": 113,
+    "lines": 222
+   }
+  },
+  "unnamed_roads": 104,
+  "rails_names": 17,
+  "rails_lines": 369,
+  "extent_utm": [
+   253808,
+   287285,
+   2758272,
+   2785439
+  ],
+  "extent_km": [
+   33.48,
+   27.17
+  ],
+  "counts": {
+   "road_names": 195,
+   "unnamed_roads": 104,
+   "rails_lines": 369
+  },
+  "extent": [
+   253808,
+   287285,
+   2758272,
+   2785439
+  ],
+  "crs": "EPSG:32648 (UTM 48N, m)"
+ },
+ "km_water_parks": {
+  "keys": [
+   "waters",
+   "parks"
+  ],
+  "waters": {
+   "n": 75,
+   "empty": 0,
+   "nan": 0
+  },
+  "parks": {
+   "n": 59,
+   "empty": 0,
+   "nan": 0
+  },
+  "extent_utm": [
+   256908,
+   284515,
+   2730327,
+   2789137
+  ],
+  "extent": [
+   256908,
+   284515,
+   2730327,
+   2789137
+  ],
+  "counts": {
+   "waters": 75,
+   "parks": 59
+  },
+  "crs": "EPSG:32648 (UTM 48N, m)"
+ },
+ "km_osm": {
+  "elements": 5895,
+  "types": {
+   "node": 276,
+   "way": 5560,
+   "relation": 59
+  },
+  "counts": {
+   "elements": 5895,
+   "node": 276,
+   "way": 5560,
+   "relation": 59
+  },
+  "crs": "WGS84 (EPSG:4326)"
+ },
+ "route_plan": {
+  "keys": [
+   "univ",
+   "school",
+   "scenic"
+  ],
+  "univ": {
+   "stops": 6,
+   "km": 17.81,
+   "legs": [
+    4.79,
+    0.67,
+    0.15,
+    0.94,
+    9.18
+   ],
+   "leg_sum": 15.73
+  },
+  "school": {
+   "stops": 6,
+   "km": 23.31,
+   "legs": [
+    4.51,
+    1.65,
+    5.78,
+    7.68,
+    2.3
+   ],
+   "leg_sum": 21.91
+  },
+  "scenic": {
+   "stops": 6,
+   "km": 22.23,
+   "legs": [
+    1.07,
+    0.53,
+    5.16,
+    10.97,
+    0.35
+   ],
+   "leg_sum": 18.08
+  },
+  "dup_points": 0,
+  "extent_wgs84": [
+   102.65738,
+   102.75743,
+   24.96358,
+   25.09747
+  ],
+  "extent": [
+   102.65738,
+   102.75743,
+   24.96358,
+   25.09747
+  ],
+  "crs": "WGS84 经纬度 (EPSG:4326)",
+  "counts": {
+   "univ": {
+    "stops": 6,
+    "km": 17.81
+   },
+   "school": {
+    "stops": 6,
+    "km": 23.31
+   },
+   "scenic": {
+    "stops": 6,
+    "km": 22.23
+   }
+  }
+ },
+ "route_plan_skill": {
+  "keys": [
+   "univ",
+   "school",
+   "scenic"
+  ],
+  "univ": {
+   "stops": 6,
+   "km": 17.81,
+   "legs": [
+    4.79,
+    0.67,
+    0.15,
+    0.94,
+    9.18
+   ],
+   "leg_sum": 15.73
+  },
+  "school": {
+   "stops": 6,
+   "km": 23.31,
+   "legs": [
+    4.51,
+    1.65,
+    5.78,
+    7.68,
+    2.3
+   ],
+   "leg_sum": 21.91
+  },
+  "scenic": {
+   "stops": 6,
+   "km": 22.23,
+   "legs": [
+    1.07,
+    0.53,
+    5.16,
+    10.97,
+    0.35
+   ],
+   "leg_sum": 18.08
+  },
+  "dup_points": 0,
+  "extent_wgs84": [
+   102.65738,
+   102.75743,
+   24.96358,
+   25.09747
+  ],
+  "extent": [
+   102.65738,
+   102.75743,
+   24.96358,
+   25.09747
+  ],
+  "crs": "WGS84 经纬度 (EPSG:4326)",
+  "counts": {
+   "univ": {
+    "stops": 6,
+    "km": 17.81
+   },
+   "school": {
+    "stops": 6,
+    "km": 23.31
+   },
+   "scenic": {
+    "stops": 6,
+    "km": 22.23
+   }
+  }
+ },
+ "route_plan_greenway": {
+  "keys": [
+   "greenway"
+  ],
+  "greenway": {
+   "stops": 12,
+   "km": 77.83,
+   "legs": [
+    4.62,
+    6.53,
+    2.81,
+    6.35,
+    8.39,
+    5.85,
+    8.33,
+    6.32,
+    6.72,
+    4.34,
+    11.16
+   ],
+   "leg_sum": 71.43
+  },
+  "dup_points": 0,
+  "extent_wgs84": [
+   102.65067,
+   102.76234,
+   24.93924,
+   25.14348
+  ],
+  "extent": [
+   102.65067,
+   102.76234,
+   24.93924,
+   25.14348
+  ],
+  "crs": "WGS84 经纬度 (EPSG:4326)",
+  "counts": {
+   "greenway": {
+    "stops": 12,
+    "km": 77.83
+   }
+  }
+ },
+ "files": [
+  {
+   "sha256": "9031e41899ce857f1825ed41016e993ace08bc875c723b578da6d6d32381fdef",
+   "size_bytes": 206073,
+   "modified": "2026-12-21 02:01:44",
+   "name": "km_layers.pkl",
+   "exists": true,
+   "type": "pickle",
+   "crs": "EPSG:32648 (UTM 48N, m)",
+   "counts": {
+    "parks": 40,
+    "tour": 18,
+    "pow": 23,
+    "peaks": 24,
+    "roads": 54,
+    "rails": 5
+   },
+   "extent": [
+    258983,
+    282801,
+    2759779,
+    2783589
+   ],
+   "issues": []
+  },
+  {
+   "sha256": "3cdc2577c59c256c89e9a99818cb4d828d6c3286e2d6b5bde2a5fa4744b208d3",
+   "size_bytes": 474253,
+   "modified": "2026-12-21 12:35:40",
+   "name": "km_roads_rails_v2.pkl",
+   "exists": true,
+   "type": "pickle",
+   "crs": "EPSG:32648 (UTM 48N, m)",
+   "counts": {
+    "road_names": 195,
+    "unnamed_roads": 104,
+    "rails_lines": 369
+   },
+   "extent": [
+    253808,
+    287285,
+    2758272,
+    2785439
+   ],
+   "issues": []
+  },
+  {
+   "sha256": "8a370010a45ad5bf07091ec24c2f69b106a0dc84612a0e1a66d77df89df525f9",
+   "size_bytes": 306184,
+   "modified": "2026-12-21 15:47:58",
+   "name": "km_water_parks.pkl",
+   "exists": true,
+   "type": "pickle",
+   "crs": "EPSG:32648 (UTM 48N, m)",
+   "counts": {
+    "waters": 75,
+    "parks": 59
+   },
+   "extent": [
+    256908,
+    284515,
+    2730327,
+    2789137
+   ],
+   "issues": []
+  },
+  {
+   "sha256": "b6ed518e949af13943860d2526da05aff1b26e8fec83c418ccaa067c661f1e2c",
+   "size_bytes": 7322088,
+   "modified": "2026-12-21 01:57:25",
+   "name": "km_osm.json",
+   "exists": true,
+   "type": "json",
+   "crs": "WGS84 (EPSG:4326)",
+   "counts": {
+    "elements": 5895,
+    "node": 276,
+    "way": 5560,
+    "relation": 59
+   },
+   "extent": null,
+   "issues": []
+  },
+  {
+   "sha256": "4f393b875cc8e6dce9bc18f3ff3236d44b94c3fbb331176f48102891de4351a5",
+   "size_bytes": 28788,
+   "modified": "2026-12-21 20:59:04",
+   "name": "route_plan.pkl",
+   "exists": true,
+   "type": "pickle",
+   "crs": "WGS84 经纬度 (EPSG:4326)",
+   "counts": {
+    "univ": {
+     "stops": 6,
+     "km": 17.81
+    },
+    "school": {
+     "stops": 6,
+     "km": 23.31
+    },
+    "scenic": {
+     "stops": 6,
+     "km": 22.23
+    }
+   },
+   "extent": [
+    102.65738,
+    102.75743,
+    24.96358,
+    25.09747
+   ],
+   "dup_points": 0,
+   "issues": []
+  },
+  {
+   "sha256": "78c8a88518c031ec5c632b13c0704e88132ed8b18bee595473992b9b767a9deb",
+   "size_bytes": 23595,
+   "modified": "2026-12-21 20:59:09",
+   "name": "route_plan_skill.pkl",
+   "exists": true,
+   "type": "pickle",
+   "crs": "WGS84 经纬度 (EPSG:4326)",
+   "counts": {
+    "univ": {
+     "stops": 6,
+     "km": 17.81
+    },
+    "school": {
+     "stops": 6,
+     "km": 23.31
+    },
+    "scenic": {
+     "stops": 6,
+     "km": 22.23
+    }
+   },
+   "extent": [
+    102.65738,
+    102.75743,
+    24.96358,
+    25.09747
+   ],
+   "dup_points": 0,
+   "issues": []
+  },
+  {
+   "sha256": "7a6efaeeea5c273a59ee46fdec88ed068a1f9545bfdb8918b5378f4314da4ab3",
+   "size_bytes": 26505,
+   "modified": "2026-12-22 01:13:26",
+   "name": "_set7/route_plan_greenway.pkl",
+   "exists": true,
+   "type": "pickle",
+   "crs": "WGS84 经纬度 (EPSG:4326)",
+   "counts": {
+    "greenway": {
+     "stops": 12,
+     "km": 77.83
+    }
+   },
+   "extent": [
+    102.65067,
+    102.76234,
+    24.93924,
+    25.14348
+   ],
+   "dup_points": 0,
+   "issues": []
+  }
+ ],
+ "passed": true
+}

@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 运行时产物（图、中间件、日志）
+out/
+*.png
+!assets/*.png
+*.pdf
+*.pkl
+*.log
+report.json
+manifest.json
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

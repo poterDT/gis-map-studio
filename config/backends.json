@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "updated": "2026-12-22",
+  "backends": {
+    "qgis": {
+      "enabled": true,
+      "name_prefix": "qgis",
+      "transport": "stdio",
+      "command": ["D:\\QGIS\\apps\\Python312\\python.exe", "C:\\tools\\qgis-mcp\\server.py"],
+      "env": {
+        "PATH_PREFIX": "D:\\QGIS\\apps\\qgis-ltr\\bin;D:\\QGIS\\bin;D:\\QGIS\\apps\\qt5\\bin",
+        "PYTHONIOENCODING": "utf-8",
+        "QT_QPA_FONTDIR": "C:\\Windows\\Fonts",
+        "NO_PROXY": "localhost,127.0.0.1"
+      },
+      "bridge": { "kind": "socket", "host": "127.0.0.1", "port": 9876 },
+      "health_check": "qgis.project_info",
+      "fallback": "legacy-local",
+      "notes": "插件生命周期绑 QGIS 主窗口；写操作串行化（K-M27）"
+    },
+    "pure-python": {
+      "enabled": true,
+      "name_prefix": "py",
+      "transport": "stdio",
+      "command": ["C:\\tools\\gis-universal-mcp\\venv\\Scripts\\python.exe", "C:\\tools\\gis-universal-mcp\\servers\\pure_python_server.py"],
+      "env": { "PYTHONIOENCODING": "utf-8", "NO_PROXY": "localhost,127.0.0.1" },
+      "health_check": "py.versions",
+      "fallback": null,
+      "notes": "回归基线；无 GUI 依赖；独立 venv 解释器（R-08 四隔离，2026-12-22 起不寄生 QGIS Python）"
+    },
+    "arcmap": {
+      "enabled": false,
+      "name_prefix": "arcmap",
+      "transport": "stdio",
+      "command": ["C:\\Python27\\ArcGIS10.8\\python.exe", "C:\\tools\\arcmap-mcp\\bridge_py2.py"],
+      "bridge_server_py3": ["D:\\QGIS\\apps\\Python312\\python.exe", "C:\\tools\\arcmap-mcp\\server_py3.py"],
+      "health_check": "arcmap.document_info",
+      "fallback": "pro",
+      "status": "experimental",
+      "notes": "py2.7 孤岛双层桥（K-M25）；序列化只传 JSON 可表达类型"
+    },
+    "pro": {
+      "enabled": false,
+      "name_prefix": "pro",
+      "transport": "stdio",
+      "command": ["C:\\Program Files\\ArcGIS\\Pro\\bin\\Python\\envs\\arcgispro-py3\\python.exe", "C:\\tools\\pro-mcp\\server.py"],
+      "bridge": { "kind": "named_pipe", "name": "\\\\.\\pipe\\arcgis_pro_mcp" },
+      "health_check": "pro.project_info",
+      "fallback": "qgis",
+      "notes": "conda 环境不可乱升 pip；布局类必须 GUI 会话（K-M26）"
+    },
+    "geoserver": {
+      "enabled": false,
+      "name_prefix": "gs",
+      "transport": "stdio",
+      "command": ["D:\\QGIS\\apps\\Python312\\python.exe", "C:\\tools\\gis-universal-mcp\\servers\\geoserver_server.py"],
+      "rest_base": "http://127.0.0.1:8080/geoserver/rest",
+      "health_check": "gs.version",
+      "fallback": null,
+      "notes": "凭据走环境变量，禁写进日志（K-M34）"
+    }
+  },
+  "gateway": {
+    "enabled": false,
+    "kind": "mcphub",
+    "unified_auth": "local-token",
+    "log_dir": "C:\\tools\\gis-universal-mcp\\logs"
+  },
+  "routing": { "default": "auto", "health_cache_seconds": 300, "task_timeout_seconds": 600 }
+}
