@@ -10,6 +10,10 @@
 > (legend / scale bar / north arrow) is always native. Every deliverable passes
 > a zero-occlusion and zero-fabrication gate before it ships.
 
+![GIS 通用生成底座 · 能力总览](docs/overview.png)
+
+<sub>矢量源 `docs/overview.svg`（1600×900，可无损放大）；PNG 为 2 倍渲染 3200×1800。</sub>
+
 ---
 
 ## 它解决什么问题
@@ -72,6 +76,28 @@ set PYTHONPATH=D:\QGIS\apps\qgis-ltr\python;D:\QGIS\apps\qgis-ltr\python\plugins
 ```
 
 宿主读取 `SKILL.md` front-matter 的 `name` 与 `description` 决定何时触发。
+
+---
+
+## 换机安装前提（先读这一节，能省掉一次「装完跑不起来」）
+
+本技能是在一台已经配好 QGIS 的机器上长出来的，**不是开箱即用的 pip 包**。换到别人的电脑上，
+下面六项是实际会卡住的地方，按此顺序排查：
+
+| # | 阻碍 | 具体位置 | 怎么解 |
+|---|---|---|---|
+| 1 | **脚本里写死了 `D:\QGIS`** | `qgis_terrain.py:32/755`、`puji_contours.py:16`、`render_route_global.py:17`、`render_traffic_route_map.py:17`，`templates/` 三份参考实现，`tests/regression.py` 4 处 | 改 QGIS 安装目录时，替换脚本顶部 `PATH` 前置串与 `_app.setPrefixPath()`；或先在本机 `mklink /D D:\QGIS <真实目录>` 顶着 |
+| 2 | **只能在 QGIS 自带 Python 里跑** | 7 个脚本顶层 `from osgeo import ...`；`qgis_terrain.py` 还顶层 `from qgis.core import ...` | 用 `D:\QGIS\apps\Python312\python.exe`（或对应版本），**不要**用系统 Python + pip 装 GDAL/QGIS——这条路在 Windows 上基本走不通 |
+| 3 | **`config/backends.json` 五个后端全指向本机路径** | `C:\tools\qgis-mcp\`、`C:\tools\gis-universal-mcp\`、`C:\Python27\ArcGIS10.8\`、`ArcGIS\Pro\bin\Python\envs\` | 只用本地 QGIS 的话，`backends.json` 可以整份不管；要用 MCP 后端，按 `backends/<name>.md` 四步改写 `cmd/cwd/args` |
+| 4 | **回归用例绑定本机数据** | `tests/regression.py` T3 要求 `~/gis_work` 下有 `cfg_TERR1~3.json` 与三张 3507×2480 成图；T5 要求 stops/plan + sha256 | 新机器首跑 T3/T5 必然红，属**预期**；只改脚本时跑 T1/T2/T4 即可，或按注释补 `skip` |
+| 5 | **字体缺失 → 直接缺字** | R-05 白名单：SimSun / NSimSun / STZhongsong / FangSong / KaiTi / STKaiti / Microsoft YaHei / SimHei / DengXian / Georgia / TNR | 非中文 Windows 先装中文字体；脚本没有字体存在性预检，缺字只会在成图上暴露 |
+| 6 | **外网取数有地域性** | DataV `geo.datav.aliyun.com`（国内域名）、Overpass 三镜像、DEM terrarium；QGIS Python **无 ssl**，HTTPS 只能走 `curl`，而 `curl` 会吃系统代理 | 海外环境自备边界数据；代理坏掉时会表现为「取数 timeout」而非报错，先 `curl -I` 验一条 |
+
+另外两处整洁性问题（不影响运行，但会硌到工具链）：`scripts/templates/admin_yunnan_ref.py`、
+`traffic_kunming_ref.py` 带 UTF-8 BOM，`ast.parse` 会报 `invalid non-printable character U+FEFF`；
+仓库**没有** `requirements.txt` 与 CI，依赖面是 matplotlib / numpy / shapely / GDAL / scipy / networkx / PIL。
+
+> 一句话：**先装 QGIS LTR，再用它自带的 Python 跑，路径按第 1 条改掉，其余都能容忍。**
 
 ---
 

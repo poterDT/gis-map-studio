@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1600" height="900" viewBox="0 0 1600 900">
+<rect x="0" y="0" width="1600" height="900" fill="#FBF8F1"/>
+<path d="M 1150 132 C 1215 96, 1300 104, 1380 92 S 1450 84, 1490 70" fill="none" stroke="#EDE3CC" stroke-width="1.2"/>
+<path d="M 1150 148 C 1215 109, 1300 120, 1380 108 S 1450 100, 1490 86" fill="none" stroke="#EDE3CC" stroke-width="1.0"/>
+<path d="M 1150 165 C 1215 122, 1300 137, 1380 125 S 1450 117, 1490 103" fill="none" stroke="#EDE3CC" stroke-width="1.0"/>
+<path d="M 1150 184 C 1215 138, 1300 156, 1380 144 S 1450 136, 1490 122" fill="none" stroke="#EDE3CC" stroke-width="1.0"/>
+<path d="M 1150 205 C 1215 154, 1300 177, 1380 165 S 1450 157, 1490 143" fill="none" stroke="#EDE3CC" stroke-width="0.9"/>
+<text x="80" y="80" font-size="14.5" fill="#8E7C66" font-family="SimSun" letter-spacing="1.60">GIS-MAP-STUDIO  ·  v10  ·  AGENT SKILL</text>
+<text x="80" y="152" font-size="56.0" fill="#2B2416" font-family="SimSun">GIS 通用生成底座</text>
+<text x="80" y="198" font-size="20.5" fill="#6B5B49" font-family="Microsoft YaHei">按手册出一张「能交」的地图：几何只由软件算，整饰只用原生件，交付前必须过三零门</text>
+<line x1="80" y1="226" x2="1520" y2="226" stroke="#E4DAC9" stroke-width="1.00"/>
+<text x="80" y="268" font-size="18.0" fill="#8A7440" font-family="Microsoft YaHei" font-weight="bold">一条流水线</text>
+<rect x="72" y="254" width="4" height="18" fill="#C8862A"/>
+<line x1="97" y1="338" x2="97" y2="388" stroke="#E4DAC9" stroke-width="1.40" stroke-dasharray="3,4"/>
+<rect x="80" y="308" width="34" height="34" fill="#FFFFFF" stroke="#E4DAC9" stroke-width="1.20" rx="8"/>
+<text x="97" y="330" font-size="13.0" fill="#6B5B49" font-family="SimSun" text-anchor="middle" font-weight="bold">01</text>
+<text x="134" y="322" font-size="19.0" fill="#2B2416" font-family="Microsoft YaHei" font-weight="bold">接需求</text>
+<text x="134" y="344" font-size="14.2" fill="#6B5B49" font-family="Microsoft YaHei">手册/规范 → 手册模式照做；一句话需求 → 澄清模式</text>
+<line x1="97" y1="402" x2="97" y2="452" stroke="#E4DAC9" stroke-width="1.40" stroke-dasharray="3,4"/>
+<rect x="80" y="372" width="34" height="34" fill="#FFFFFF" stroke="#E4DAC9" stroke-width="1.20" rx="8"/>
+<text x="97" y="394" font-size="13.0" fill="#6C8FA0" font-family="SimSun" text-anchor="middle" font-weight="bold">02</text>
+<text x="134" y="386" font-size="19.0" fill="#2B2416" font-family="Microsoft YaHei" font-weight="bold">补齐槽位</text>
+<text x="134" y="408" font-size="14.2" fill="#6B5B49" font-family="Microsoft YaHei">G1 任务 · G2 数据 · G3 范围与 CRS · G4 主题样式</text>
+<line x1="97" y1="466" x2="97" y2="516" stroke="#E4DAC9" stroke-width="1.40" stroke-dasharray="3,4"/>
+<rect x="80" y="436" width="34" height="34" fill="#FFFFFF" stroke="#E4DAC9" stroke-width="1.20" rx="8"/>
+<text x="97" y="458" font-size="13.0" fill="#B8362B" font-family="SimSun" text-anchor="middle" font-weight="bold">03</text>
+<text x="134" y="450" font-size="19.0" fill="#2B2416" font-family="Microsoft YaHei" font-weight="bold">过两道门</text>
+<text x="134" y="472" font-size="14.2" fill="#6B5B49" font-family="Microsoft YaHei">门1 出规格确认单；门2 用户明确「开始生成」才动工</text>
+<line x1="97" y1="530" x2="97" y2="580" stroke="#E4DAC9" stroke-width="1.40" stroke-dasharray="3,4"/>
+<rect x="80" y="500" width="34" height="34" fill="#FFFFFF" stroke="#E4DAC9" stroke-width="1.20" rx="8"/>
+<text x="97" y="522" font-size="13.0" fill="#7E9C74" font-family="SimSun" text-anchor="middle" font-weight="bold">04</text>
+<text x="134" y="514" font-size="19.0" fill="#2B2416" font-family="Microsoft YaHei" font-weight="bold">数据体检</text>
+<text x="134" y="536" font-size="14.2" fill="#6B5B49" font-family="Microsoft YaHei">data_lint.py → LINT PASS、sha256 未变，才允许取数</text>
+<line x1="97" y1="594" x2="97" y2="644" stroke="#E4DAC9" stroke-width="1.40" stroke-dasharray="3,4"/>
+<rect x="80" y="564" width="34" height="34" fill="#FFFFFF" stroke="#E4DAC9" stroke-width="1.20" rx="8"/>
+<text x="97" y="586" font-size="13.0" fill="#C8862A" font-family="SimSun" text-anchor="middle" font-weight="bold">05</text>
+<text x="134" y="578" font-size="19.0" fill="#2B2416" font-family="Microsoft YaHei" font-weight="bold">软件算图</text>
+<text x="134" y="600" font-size="14.2" fill="#6B5B49" font-family="Microsoft YaHei">QGIS 打印布局 · 主路网最短路 · DataV 官方边界</text>
+<rect x="80" y="628" width="34" height="34" fill="#FFFFFF" stroke="#E4DAC9" stroke-width="1.20" rx="8"/>
+<text x="97" y="650" font-size="13.0" fill="#2B2416" font-family="SimSun" text-anchor="middle" font-weight="bold">06</text>
+<text x="134" y="642" font-size="19.0" fill="#2B2416" font-family="Microsoft YaHei" font-weight="bold">三零验收</text>
+<text x="134" y="664" font-size="14.2" fill="#6B5B49" font-family="Microsoft YaHei">图例/比例尺/指北针 score 0 → 300dpi 成图交付</text>
+<text x="900" y="268" font-size="18.0" fill="#8A7440" font-family="Microsoft YaHei" font-weight="bold">四类产出</text>
+<rect x="892" y="254" width="4" height="18" fill="#7E9C74"/>
+<rect x="900" y="296" width="296" height="132" fill="#FFFFFF" stroke="#E4DAC9" stroke-width="1.20" rx="12"/>
+<rect x="900" y="296" width="296" height="5" fill="#C8862A"/>
+<text x="920" y="338" font-size="18.5" fill="#2B2416" font-family="Microsoft YaHei" font-weight="bold">等高线地形图</text>
+<text x="920" y="368" font-size="13.2" fill="#6B5B49" font-family="Microsoft YaHei">QGIS 原生整饰</text>
+<text x="920" y="391" font-size="13.2" fill="#6B5B49" font-family="Microsoft YaHei">＋扫描矢量化等高线</text>
+<text x="920" y="414" font-size="13.2" fill="#6B5B49" font-family="Microsoft YaHei">水域按真岸线泛洪</text>
+<rect x="1220" y="296" width="296" height="132" fill="#FFFFFF" stroke="#E4DAC9" stroke-width="1.20" rx="12"/>
+<rect x="1220" y="296" width="296" height="5" fill="#6C8FA0"/>
+<text x="1240" y="338" font-size="18.5" fill="#2B2416" font-family="Microsoft YaHei" font-weight="bold">交通 / 线路规划图</text>
+<text x="1240" y="368" font-size="13.2" fill="#6B5B49" font-family="Microsoft YaHei">主路网建图 → snap</text>
+<text x="1240" y="391" font-size="13.2" fill="#6B5B49" font-family="Microsoft YaHei">→ 最短路 → plan</text>
+<text x="1240" y="414" font-size="13.2" fill="#6B5B49" font-family="Microsoft YaHei">注记按占用栅格避让</text>
+<rect x="900" y="448" width="296" height="132" fill="#FFFFFF" stroke="#E4DAC9" stroke-width="1.20" rx="12"/>
+<rect x="900" y="448" width="296" height="5" fill="#7E9C74"/>
+<text x="920" y="490" font-size="18.5" fill="#2B2416" font-family="Microsoft YaHei" font-weight="bold">行政区划图</text>
+<text x="920" y="520" font-size="13.2" fill="#6B5B49" font-family="Microsoft YaHei">DataV 官方边界</text>
+<text x="920" y="543" font-size="13.2" fill="#6B5B49" font-family="Microsoft YaHei">或自有 shp，禁手画</text>
+<text x="920" y="566" font-size="13.2" fill="#6B5B49" font-family="Microsoft YaHei">图例走 admin 模板</text>
+<rect x="1220" y="448" width="296" height="132" fill="#FFFFFF" stroke="#E4DAC9" stroke-width="1.20" rx="12"/>
+<rect x="1220" y="448" width="296" height="5" fill="#B8362B"/>
+<text x="1240" y="490" font-size="18.5" fill="#2B2416" font-family="Microsoft YaHei" font-weight="bold">MCP 多后端</text>
+<text x="1240" y="520" font-size="13.2" fill="#6B5B49" font-family="Microsoft YaHei">qgis / pure-python</text>
+<text x="1240" y="543" font-size="13.2" fill="#6B5B49" font-family="Microsoft YaHei">arcgis pro / geoserver</text>
+<text x="1240" y="566" font-size="13.2" fill="#6B5B49" font-family="Microsoft YaHei">auto 降级并写日志</text>
+<text x="900" y="620" font-size="15.0" fill="#8E7C66" font-family="Microsoft YaHei" font-weight="bold">换机安装前提</text>
+<text x="900" y="648" font-size="13.6" fill="#6B5B49" font-family="Microsoft YaHei">Windows ＋ QGIS LTR ＋ 其自带 Python 3.12（含 GDAL / Shapely / NetworkX）</text>
+<text x="900" y="672" font-size="13.6" fill="#6B5B49" font-family="Microsoft YaHei">缺 QGIS 或缺 GDAL 时，地形与线路执行器无法运行（详见 README）</text>
+<line x1="80" y1="716" x2="1520" y2="716" stroke="#E4DAC9" stroke-width="1.00"/>
+<text x="80" y="750" font-size="15.0" fill="#8E7C66" font-family="Microsoft YaHei" font-weight="bold">三条红线</text>
+<rect x="196" y="730" width="379" height="34" fill="#FFFFFF" stroke="#E4DAC9" stroke-width="1.10" rx="17"/>
+<circle cx="214" cy="747" r="4" fill="#C8862A"/>
+<text x="226" y="753" font-size="12.5" fill="#C8862A" font-family="Microsoft YaHei" font-weight="bold">R-01</text>
+<text x="270" y="753" font-size="13.4" fill="#6B5B49" font-family="Microsoft YaHei">几何只由 GIS 软件计算，禁手画</text>
+<rect x="591" y="730" width="295" height="34" fill="#FFFFFF" stroke="#E4DAC9" stroke-width="1.10" rx="17"/>
+<circle cx="609" cy="747" r="4" fill="#7E9C74"/>
+<text x="621" y="753" font-size="12.5" fill="#7E9C74" font-family="Microsoft YaHei" font-weight="bold">R-02</text>
+<text x="665" y="753" font-size="13.4" fill="#6B5B49" font-family="Microsoft YaHei">零编造：判读不出就不赋值</text>
+<rect x="903" y="730" width="379" height="34" fill="#FFFFFF" stroke="#E4DAC9" stroke-width="1.10" rx="17"/>
+<circle cx="921" cy="747" r="4" fill="#B8362B"/>
+<text x="933" y="753" font-size="12.5" fill="#B8362B" font-family="Microsoft YaHei" font-weight="bold">R-03</text>
+<text x="977" y="753" font-size="13.4" fill="#6B5B49" font-family="Microsoft YaHei">零遮挡：三件套与主图重叠 0 像素</text>
+<line x1="80" y1="800" x2="1520" y2="800" stroke="#E4DAC9" stroke-width="1.00"/>
+<text x="80" y="832" font-size="15.0" fill="#2B2416" font-family="SimSun">github.com/poterDT/gis-map-studio</text>
+<text x="80" y="856" font-size="12.8" fill="#8E7C66" font-family="Microsoft YaHei">MIT License  ·  45 files  ·  规则 R-01…R-13 全部编号化，违反任一即返工</text>
+<text x="1520" y="832" font-size="12.8" fill="#8E7C66" font-family="Microsoft YaHei" text-anchor="end">由「按手册出图」的反复返工里长出来的规则集</text>
+</svg>
