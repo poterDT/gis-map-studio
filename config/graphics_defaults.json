@@ -1,6 +1,6 @@
-{
+﻿{
   "traffic": {
-    "base_dir": "C:/Users/MR/Doubao/chats/2026-12-21/new-chat/_map_work",
+    "base_dir": "~/gis_work",
     "pad_m": 1300.0,
     "near_stop_m": 300.0,
     "near_stop_label_m": 350.0,
@@ -93,7 +93,7 @@
     "sheet_font": "C:/Windows/Fonts/simsun.ttc"
   },
   "data_lint": {
-    "base_dir": "C:/Users/MR/Doubao/chats/2026-12-21/new-chat/_map_work",
+    "base_dir": "~/gis_work",
     "files": [
       "km_layers.pkl",
       "km_roads_rails_v2.pkl",

@@ -1,4 +1,4 @@
-# Python
+﻿# Python
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -19,3 +19,7 @@ manifest.json
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# 运行时体检报告（每次运行生成，含本机路径，不入库）
+references/data-lint-report.json
+references/data-manifest.json
